@@ -1,0 +1,92 @@
+
+CREATE TABLE Clientes (
+    IdCliente INT IDENTITY PRIMARY KEY,
+    Nome NVARCHAR(100),
+    Cidade NVARCHAR(100)
+);
+
+CREATE TABLE Pedidos (
+    IdPedido INT IDENTITY PRIMARY KEY,
+    IdCliente INT,
+    DataPedido DATE,
+    Valor DECIMAL(10,2),
+    FOREIGN KEY (IdCliente) REFERENCES Clientes(IdCliente)
+);
+
+INSERT INTO Clientes (Nome, Cidade) VALUES
+('Ana Souza', 'São Paulo'),
+('Carlos Lima', 'Rio de Janeiro'),
+('Mariana Silva', 'Belo Horizonte'),
+('João Pedro', 'São Paulo'),
+('Fernanda Costa', 'Curitiba'),
+('Paulo Henrique', 'Porto Alegre'),
+('Lucas Mendes', 'Rio de Janeiro'),
+('Juliana Rocha', 'Salvador');
+
+INSERT INTO Pedidos (IdCliente, DataPedido, Valor) VALUES
+(1, '2024-12-15', 150),
+(1, '2025-01-10', 250),
+(1, '2025-05-20', 100),
+(1, '2025-06-10', 300),
+(2, '2025-02-11', 300),
+(2, '2025-03-01', 200),
+(3, '2024-11-10', 180),
+(3, '2025-01-15', 400),
+(4, '2025-02-05', 500),
+(4, '2025-03-22', 150),
+(4, '2025-07-10', 250),
+(4, '2025-08-01', 100),
+(5, '2025-01-05', 90),
+(5, '2025-06-18', 120),
+(6, '2025-04-12', 350),
+(6, '2025-05-15', 200),
+(7, '2024-12-20', 100);
+
+SELECT Nome FROM Clientes;
+
+SELECT Nome, Cidade FROM Clientes WHERE Cidade <> 'Rio de Janeiro';
+
+SELECT * FROM Pedidos ORDER BY Valor DESC;
+
+SELECT * FROM Pedidos WHERE YEAR(DataPedido) = 2025;
+
+SELECT c.Nome, COUNT(p.IdPedido) AS QtdPedidos
+FROM Clientes c
+LEFT JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Nome;
+
+SELECT c.Nome, SUM(p.Valor) AS Total
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Nome;
+
+SELECT Nome FROM Clientes
+WHERE IdCliente NOT IN (SELECT IdCliente FROM Pedidos);
+
+SELECT c.Nome, MAX(p.Valor) AS MaiorPedido
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Nome;
+
+SELECT c.Nome, AVG(p.Valor) AS Media
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Nome
+HAVING COUNT(p.IdPedido) > 3;
+
+SELECT DISTINCT c.Nome
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+WHERE p.Valor > (SELECT AVG(Valor) FROM Pedidos);
+
+SELECT TOP 5 c.Nome, SUM(p.Valor) AS Total
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Nome
+ORDER BY Total DESC;
+
+SELECT c.Cidade, COUNT(p.IdPedido) AS TotalPedidos
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Cidade
+HAVING COUNT(p.IdPedido) > 2;
